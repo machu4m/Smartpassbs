@@ -26,6 +26,37 @@ def clean(v):
     return "" if v.lower() in EMPTY else v
 
 
+def uae_phone(v, area=""):
+    """Normalise a UAE number. Returns (formatted, is_mobile); ("", False) if unusable.
+    area: dialling code to add to 7-digit local numbers (e.g. "4" for Dubai)."""
+    d = "".join(ch for ch in str(v or "") if ch.isdigit())
+    for p in ("00971", "971"):
+        if d.startswith(p):
+            d = d[len(p):]
+            break
+    d = d.lstrip("0")
+    if area and len(d) == 7 and d[0] in "2345678":
+        d = area + d
+    if d.startswith("5"):
+        return (f"+971 {d[:2]} {d[2:5]} {d[5:]}", True) if len(d) == 9 else ("", False)
+    if d.startswith(("800", "600")) and 6 <= len(d) <= 10:
+        return f"+971 {d[:3]} {d[3:]}", False
+    # landline: area code 2/3/4/6/7/9 + 7 digits, and not a placeholder like 4000 0000
+    if len(d) == 8 and d[0] in "234679" and d[1:].strip("0"):
+        return f"+971 {d[0]} {d[1:4]} {d[4:]}", False
+    return "", False
+
+
+def landlines(*values, area=""):
+    """Office numbers only: drop mobiles and junk, keep order, no repeats."""
+    out = []
+    for v in values:
+        n, mobile = uae_phone(v, area)
+        if n and not mobile and n not in out:
+            out.append(n)
+    return out
+
+
 def row(**kw):
     r = {c: "" for c in COLUMNS}
     r["Date collected"] = datetime.date.today().isoformat()
