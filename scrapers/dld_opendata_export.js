@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const [tab, out] = process.argv.slice(2);
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ acceptDownloads: true }); const p = await ctx.newPage();
+  const b = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}); const ctx = await b.newContext({ acceptDownloads: true }); const p = await ctx.newPage();
   await p.goto('https://dubailand.gov.ae/en/open-data/real-estate-data/', { waitUntil: 'networkidle', timeout: 90000 });
   await p.locator(`[href="#${tab}"]`).first().click({ force: true }); await p.waitForTimeout(1500);
   const resp = p.waitForResponse(r => r.url().includes('/open-data/') && r.url().includes('/export/csv'), { timeout: 400000 });

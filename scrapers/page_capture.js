@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const [url, match, out] = process.argv.slice(2);
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}); const p = await b.newPage();
   let data = null;
   p.on('response', async r => { if (r.url().includes(match)) { try { data = await r.json(); } catch (e) {} } });
   await p.goto(url, { waitUntil: 'networkidle', timeout: 90000 });
