@@ -15,11 +15,20 @@ PAGES = {
 }
 
 
+def cf_decode(hexstr):
+    """Decode a Cloudflare-protected email (data-cfemail)."""
+    key = int(hexstr[:2], 16)
+    return "".join(chr(int(hexstr[i:i + 2], 16) ^ key) for i in range(2, len(hexstr), 2))
+
+
 def field(card, icon):
     i = card.select_one(f"i.{icon}")
     if not i:
         return ""
     box = i.parent
+    cf = box.select_one("[data-cfemail]")
+    if cf:
+        return cf_decode(cf["data-cfemail"])
     return box.get("aria-label") or box.get_text(" ", strip=True)
 
 
